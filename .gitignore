@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / Frontend
+node_modules/
+dist/
+*.local
+
+# Environment
+.env
+
+# Generated local storage
+storage/mazes/*.json
+storage/qtables/*.npy
+storage/qtables/*.json
+storage/runs/*.json
+storage/runs/*.csv
+storage/experiments/*.json
+storage/experiments/*.csv
+storage/exports/*
+!storage/**/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
