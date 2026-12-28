@@ -63,7 +63,7 @@ class Settings:
     )
 
     default_alpha: float = 0.10
-    default_gamma: float = 0.90
+    default_gamma: float = 0.99
     default_epsilon: float = 0.15
     default_episodes: int = 2000
     default_max_steps: int = 300

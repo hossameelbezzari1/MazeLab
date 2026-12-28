@@ -1,8 +1,8 @@
 import numpy as np
 
-from app.Models.Maze import generate_maze
-from app.Services.EvaluationService import EvaluationService
-from app.Services.SimulationService import train_agent_sync
+from algorithmes.environment import generate_maze
+from algorithmes.evaluation import evaluate_policy
+from algorithmes.training import train_agent_sync
 
 
 def test_evaluation_does_not_modify_q_table():
@@ -18,8 +18,7 @@ def test_evaluation_does_not_modify_q_table():
         seed=42,
     )
     q_before = q_table.copy()
-    evaluator = EvaluationService()
-    res = evaluator.evaluate_policy(
+    res = evaluate_policy(
         maze=maze,
         algorithm="q_learning",
         q_table=q_table,

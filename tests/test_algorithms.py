@@ -1,9 +1,12 @@
 import numpy as np
 
-from app.Algorithms.EpsilonGreedy import select_epsilon_greedy, select_greedy
-from app.Algorithms.QLearning import QLearningAgent
-from app.Algorithms.RandomAgent import RandomAgent
-from app.Algorithms.SARSA import SARSAAgent
+from algorithmes.agents import (
+    QLearningAgent,
+    RandomAgent,
+    SARSAAgent,
+    select_epsilon_greedy,
+    select_greedy,
+)
 
 
 def test_q_learning_update_formula():

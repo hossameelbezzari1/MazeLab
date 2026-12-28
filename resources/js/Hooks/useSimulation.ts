@@ -251,6 +251,14 @@ export function useSimulation() {
         seed: hyperparams.seed,
         rewards,
       });
+      if (mode === 'after' && evalRes.trained === false) {
+        const algoLabel = evalAlgo === 'sarsa' ? 'SARSA' : 'Q-Learning';
+        setErrorMessage(
+          `Aucun modèle ${algoLabel} entraîné pour ce labyrinthe. Passez en mode « Entraînement » d'abord.`
+        );
+        setStatusLabel('Non entraîné');
+        return;
+      }
       setLastEvaluation(evalRes);
       setCurrentEpsilon(mode === 'before' ? 1 : 0);
       startTrajectoryReplay(

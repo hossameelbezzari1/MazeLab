@@ -16,7 +16,7 @@ class TrainRequest(BaseModel):
     maze_id: str = Field(..., min_length=1)
     algorithm: Literal["q_learning", "sarsa"] = "q_learning"
     alpha: float = Field(default=0.10, gt=0.0, le=1.0)
-    gamma: float = Field(default=0.90, ge=0.0, le=1.0)
+    gamma: float = Field(default=0.99, ge=0.0, le=1.0)
     epsilon: float = Field(default=0.15, ge=0.0, le=1.0)
     episodes: int = Field(default=2000, ge=1, le=50_000)
     max_steps: int = Field(default=300, ge=10, le=5_000)

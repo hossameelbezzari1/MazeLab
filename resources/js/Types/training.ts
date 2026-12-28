@@ -49,6 +49,7 @@ export interface TrajectoryStep {
 export interface EvaluationResult {
   mazeId: string;
   algorithm: Algorithm;
+  trained?: boolean;
   episodes: number;
   successRate: number;
   trapRate: number;

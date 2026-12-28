@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from app.Models.Maze import Maze, generate_maze
+from algorithmes.environment import Maze, generate_maze
 from app.Services.StorageService import StorageService
 
 

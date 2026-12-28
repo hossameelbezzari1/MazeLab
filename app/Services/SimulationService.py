@@ -10,154 +10,15 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from app.Algorithms.QLearning import QLearningAgent
-from app.Algorithms.SARSA import SARSAAgent
-from app.Environments.MazeEnv import MazeEnv
-from app.Models.Maze import Maze
+from algorithmes.agents import QLearningAgent, SARSAAgent
+from algorithmes.environment import Maze, MazeEnv
+from algorithmes.evaluation import compute_convergence_episode
+from algorithmes.training import train_agent_sync
 from app.Services.EvaluationService import EvaluationService
 from app.Services.StorageService import StorageService
 from config.settings import RewardConfig
 
-
-def compute_convergence_episode(
-    successes: List[bool], window: int = 100, threshold: float = 0.90
-) -> Optional[int]:
-    """Return 1-indexed episode where rolling success rate over `window` first reaches `threshold`."""
-    if len(successes) < window:
-        return None
-    running_sum = sum(1 for s in successes[:window] if s)
-    if running_sum / window >= threshold:
-        return window
-    for idx in range(window, len(successes)):
-        running_sum += int(successes[idx]) - int(successes[idx - window])
-        if running_sum / window >= threshold:
-            return idx + 1
-    return None
-
-
-def train_agent_sync(
-    maze: Maze,
-    algorithm: str,
-    alpha: float = 0.10,
-    gamma: float = 0.90,
-    epsilon: float = 0.15,
-    episodes: int = 2000,
-    max_steps: int = 300,
-    seed: int = 42,
-    rewards: Optional[RewardConfig] = None,
-    epsilon_decay: bool = False,
-    epsilon_min: float = 0.05,
-    initial_q_table: Optional[np.ndarray] = None,
-) -> Tuple[np.ndarray, Dict[str, Any]]:
-    """
-    Synchronous training helper shared by ExperimentService, GeneralizationService,
-    and Jupyter notebooks.
-    """
-    t0 = time.perf_counter()
-    reward_cfg = rewards or RewardConfig()
-    env = MazeEnv(maze=maze, rewards=reward_cfg, max_steps=max_steps)
-
-    if algorithm == "q_learning":
-        agent: QLearningAgent | SARSAAgent = QLearningAgent(
-            num_states=maze.num_states,
-            num_actions=4,
-            alpha=alpha,
-            gamma=gamma,
-            epsilon=epsilon,
-            seed=seed,
-            initial_q_table=initial_q_table,
-        )
-    elif algorithm == "sarsa":
-        agent = SARSAAgent(
-            num_states=maze.num_states,
-            num_actions=4,
-            alpha=alpha,
-            gamma=gamma,
-            epsilon=epsilon,
-            seed=seed,
-            initial_q_table=initial_q_table,
-        )
-    else:
-        raise ValueError(f"Unsupported training algorithm: {algorithm}")
-
-    episode_metrics: List[Dict[str, Any]] = []
-    success_flags: List[bool] = []
-
-    for ep in range(1, episodes + 1):
-        if epsilon_decay:
-            frac = (ep - 1) / max(1, episodes - 1)
-            cur_eps = max(epsilon_min, 1.0 - frac * (1.0 - epsilon_min))
-        else:
-            cur_eps = epsilon
-
-        state, _ = env.reset(seed=seed + ep)
-        ep_reward = 0.0
-        ep_steps = 0
-        terminated = False
-        truncated = False
-        last_info: Dict[str, Any] = {"success": False, "hit_trap": False}
-
-        if isinstance(agent, SARSAAgent):
-            action = agent.select_action(state, explore=True, epsilon_override=cur_eps)
-            while not (terminated or truncated):
-                next_state, reward, terminated, truncated, info = env.step(action)
-                next_action = agent.select_action(
-                    next_state, explore=True, epsilon_override=cur_eps
-                )
-                agent.update(state, action, reward, next_state, next_action, terminated)
-                state = next_state
-                action = next_action
-                ep_reward += reward
-                ep_steps += 1
-                last_info = info
-        else:
-            while not (terminated or truncated):
-                action = agent.select_action(state, explore=True, epsilon_override=cur_eps)
-                next_state, reward, terminated, truncated, info = env.step(action)
-                agent.update(state, action, reward, next_state, terminated)
-                state = next_state
-                ep_reward += reward
-                ep_steps += 1
-                last_info = info
-
-        success = bool(last_info["success"])
-        success_flags.append(success)
-        episode_metrics.append(
-            {
-                "episode": ep,
-                "steps": ep_steps,
-                "reward": round(ep_reward, 2),
-                "success": success,
-                "terminated": terminated,
-                "truncated": truncated,
-                "hit_trap": bool(last_info["hit_trap"]),
-                "epsilon": round(cur_eps, 4),
-            }
-        )
-
-    env.close()
-    duration_sec = round(time.perf_counter() - t0, 4)
-    convergence_ep = compute_convergence_episode(success_flags, window=100, threshold=0.90)
-
-    eval_service = EvaluationService()
-    eval_summary = eval_service.evaluate_policy(
-        maze=maze,
-        algorithm=algorithm,
-        q_table=agent.q_table,
-        episodes=30,
-        max_steps=max_steps,
-        rewards=reward_cfg,
-        seed=seed + 10_000,
-        record_trajectory=True,
-    )
-
-    result = {
-        "duration_sec": duration_sec,
-        "convergence_episode": convergence_ep,
-        "episodes": episode_metrics,
-        "evaluation": eval_summary,
-    }
-    return agent.q_table.copy(), result
+__all__ = ["SimulationService", "RunState", "compute_convergence_episode", "train_agent_sync"]
 
 
 @dataclass
@@ -207,7 +68,7 @@ class SimulationService:
         maze: Maze,
         algorithm: str,
         alpha: float = 0.10,
-        gamma: float = 0.90,
+        gamma: float = 0.99,
         epsilon: float = 0.15,
         episodes: int = 2000,
         max_steps: int = 300,

@@ -44,7 +44,7 @@ export interface SimulationStoreContextValue {
 
 const DEFAULT_HYPERPARAMS: HyperparamsState = {
   alpha: 0.1,
-  gamma: 0.9,
+  gamma: 0.99,
   epsilon: 0.15,
   episodes: 1500,
   maxSteps: 300,

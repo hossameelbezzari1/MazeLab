@@ -1,5 +1,4 @@
-from app.Environments.MazeEnv import MazeEnv
-from app.Models.Maze import Maze
+from algorithmes.environment import Maze, MazeEnv
 from config.settings import RewardConfig
 
 

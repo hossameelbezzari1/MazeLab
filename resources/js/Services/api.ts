@@ -63,6 +63,7 @@ function mapEvaluation(raw: any): EvaluationResult {
   return {
     mazeId: raw.maze_id ?? '',
     algorithm: raw.algorithm ?? 'random',
+    trained: raw.trained !== undefined ? Boolean(raw.trained) : true,
     episodes: raw.episodes ?? 0,
     successRate: raw.success_rate ?? 0,
     trapRate: raw.trap_rate ?? 0,

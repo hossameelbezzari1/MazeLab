@@ -1,4 +1,4 @@
-from app.Models.Maze import Maze, generate_maze
+from algorithmes.environment import Maze, generate_maze
 
 
 def test_maze_generation_deterministic_by_seed():

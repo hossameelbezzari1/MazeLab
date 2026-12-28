@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from app.Models.Maze import Maze
+from algorithmes.environment import Maze
 from config.settings import settings
 
 
