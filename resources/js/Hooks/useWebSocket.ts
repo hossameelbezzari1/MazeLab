@@ -1,13 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { WS_BASE_URL } from '@/Services/config';
 import type { SimulationEvent } from '@/Types/simulation';
 
 function buildWsUrl(runId: string): string {
-  const envWs = import.meta.env.VITE_WS_BASE_URL as string | undefined;
-  if (envWs) {
-    return `${envWs.replace(/\/$/, '')}/ws/runs/${encodeURIComponent(runId)}`;
-  }
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}/ws/runs/${encodeURIComponent(runId)}`;
+  return `${WS_BASE_URL}/ws/runs/${encodeURIComponent(runId)}`;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

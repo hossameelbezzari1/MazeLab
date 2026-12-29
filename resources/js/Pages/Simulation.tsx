@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { api } from '@/Services/api';
+import { API_BASE_URL } from '@/Services/config';
 import { useSimulationStore } from '@/Store/simulationStore';
 import { useSimulation } from '@/Hooks/useSimulation';
 import { MazeScene } from '@/Components/Maze/MazeScene';
@@ -153,7 +154,7 @@ export const Simulation: React.FC<SimulationProps> = ({
           setInitError(
             err instanceof Error
               ? err.message
-              : 'Impossible de contacter le backend FastAPI (http://127.0.0.1:8000).'
+              : `Impossible de contacter le backend FastAPI (${API_BASE_URL || window.location.origin}).`
           );
         }
       });

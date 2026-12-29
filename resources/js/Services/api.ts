@@ -18,7 +18,9 @@ import type {
   TrainingConfig,
 } from '@/Types/training';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '';
+import { API_BASE_URL } from '@/Services/config';
+
+const API_BASE = API_BASE_URL;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
